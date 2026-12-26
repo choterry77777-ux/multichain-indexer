@@ -269,6 +269,34 @@ docker-compose up -d
 
 See `configs/config.example.yaml` for details.
 
+### Ethereum mainnet: enabling internal transfers
+
+If startup logs `debug_trace enabled but no nodes have debug_trace: true`,
+the worker has ordinary RPC nodes but no trace pool. In
+[`configs/config.example.yaml`](configs/config.example.yaml), the chain flag
+is on for `ethereum_mainnet`, but the example trace node is commented out.
+
+To index internal transfers, mark a capable node **as well as** the chain.
+Merge these fields into your existing chain entry, keeping its other settings:
+
+```yaml
+chains:
+  ethereum_mainnet:
+    debug_trace: true
+    nodes:
+      - url: "https://ethereum-rpc.example" # replace with your endpoint
+        debug_trace: true
+```
+
+For a backfill, check both the block range and the RPC method. You can
+compare Ethereum RPC plans by historical data coverage on
+[Chain.Love](https://eth.chain.love/toolbox/apis). Confirm separately that
+your plan supports `debug_traceTransaction` with Geth's `callTracer` at the
+oldest block you need. An archive label alone does not guarantee that method.
+
+If you only need ordinary receipt processing, set the chain's
+`debug_trace` to `false`. This avoids the extra receipt and trace calls.
+
 ---
 
 ## 🏗️ Core Principles
